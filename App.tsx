@@ -1,10 +1,9 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { SearchBar } from './components/SearchBar';
 import { NameCard } from './components/NameCard';
 import { namesData } from './data/names';
-import type { NameInfo } from './types';
 
 type GenderFilter = 'الكل' | 'ذكر' | 'أنثى';
 
@@ -39,8 +38,7 @@ const App: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [genderFilter, setGenderFilter] = useState<GenderFilter>('الكل');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const [selectedName, setSelectedName] = useState<NameInfo | null>(namesData[0]);
-  const cardRef = useRef<HTMLDivElement>(null);
+  const featuredName = namesData[0];
 
   const normalizedSearch = normalizeArabic(searchTerm);
   const isSearching = normalizedSearch.length > 0;
@@ -104,26 +102,9 @@ const App: React.FC = () => {
     setVisibleCount(PAGE_SIZE);
   };
 
-  const handleNameSelect = (nameInfo: NameInfo) => {
-    setSelectedName(nameInfo);
-    // الانتقال إلى بطاقة الاسم المختار
-    window.setTimeout(() => {
-      cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 0);
-  };
-
-  const handleSuggestionSelect = (nameInfo: NameInfo) => {
-    setSearchTerm('');
-    setVisibleCount(PAGE_SIZE);
-    handleNameSelect(nameInfo);
-  };
-
-  const nameButtonClass = (nameInfo: NameInfo) =>
-    `p-4 rounded-lg transition-all duration-300 text-center text-lg font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#b58900] ${
-      selectedName?.name === nameInfo.name
-        ? 'bg-[#b58900] text-white shadow-lg scale-105'
-        : 'bg-[#eee8d5] text-[#657b83] hover:bg-[#d3cbb7] hover:shadow-md'
-    }`;
+  // كل اسم رابط إلى صفحته المستقلة /name/<slug>/
+  const nameLinkClass =
+    'block p-4 rounded-lg transition-all duration-300 text-center text-lg font-semibold no-underline cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#b58900] bg-[#eee8d5] text-[#657b83] hover:bg-[#d3cbb7] hover:shadow-md';
 
   return (
     <div className="bg-[#fdf6e3] min-h-screen text-[#073642] flex flex-col">
@@ -143,11 +124,13 @@ const App: React.FC = () => {
           <SearchBar searchTerm={searchTerm} setSearchTerm={handleSearchChange} />
         </section>
 
-        {selectedName && (
-          <div ref={cardRef} className="scroll-mt-4">
-            <NameCard nameInfo={selectedName} />
-          </div>
-        )}
+        <a
+          href={`/name/${featuredName.slug}/`}
+          className="block no-underline"
+          aria-label={`معنى اسم ${featuredName.name}`}
+        >
+          <NameCard nameInfo={featuredName} />
+        </a>
 
         <section>
           <h2 className="text-3xl font-bold text-center text-[#586e75] mb-4">
@@ -186,14 +169,13 @@ const App: React.FC = () => {
             <>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                 {visibleNames.map((nameInfo) => (
-                  <button
+                  <a
                     key={nameInfo.name}
-                    type="button"
-                    onClick={() => handleNameSelect(nameInfo)}
-                    className={nameButtonClass(nameInfo)}
+                    href={`/name/${nameInfo.slug}/`}
+                    className={nameLinkClass}
                   >
                     {nameInfo.name}
-                  </button>
+                  </a>
                 ))}
               </div>
 
@@ -225,20 +207,43 @@ const App: React.FC = () => {
               {suggestions.length > 0 && (
                 <div className="flex flex-wrap justify-center gap-3 mt-6">
                   {suggestions.map((nameInfo) => (
-                    <button
+                    <a
                       key={nameInfo.name}
-                      type="button"
-                      onClick={() => handleSuggestionSelect(nameInfo)}
-                      className={nameButtonClass(nameInfo)}
+                      href={`/name/${nameInfo.slug}/`}
+                      className={nameLinkClass}
                     >
                       {nameInfo.name}
-                    </button>
+                    </a>
                   ))}
                 </div>
               )}
             </div>
           )}
         </section>
+
+        <nav
+          className="mt-16 flex flex-wrap justify-center gap-3"
+          aria-label="تصفح الأسماء حسب التصنيف"
+        >
+          <a
+            href="/names/"
+            className="px-6 py-3 rounded-full bg-[#eee8d5] text-[#657b83] text-lg font-semibold no-underline transition-all duration-300 hover:bg-[#d3cbb7] hover:shadow-md"
+          >
+            كل الأسماء
+          </a>
+          <a
+            href="/boys/"
+            className="px-6 py-3 rounded-full bg-[#eee8d5] text-[#657b83] text-lg font-semibold no-underline transition-all duration-300 hover:bg-[#d3cbb7] hover:shadow-md"
+          >
+            أسماء أولاد
+          </a>
+          <a
+            href="/girls/"
+            className="px-6 py-3 rounded-full bg-[#eee8d5] text-[#657b83] text-lg font-semibold no-underline transition-all duration-300 hover:bg-[#d3cbb7] hover:shadow-md"
+          >
+            أسماء بنات
+          </a>
+        </nav>
       </main>
       <Footer />
     </div>
